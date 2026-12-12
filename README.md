@@ -57,7 +57,25 @@ The drop from Train to Test, and a confidence interval that includes zero, mean 
 
 ### Champion vs challenger (Step 9, 5-fold out-of-fold on all 100 customers)
 
-Run `step9_challenger_Model_Xgboost.ipynb` to produce the comparison (`Champion_vs_Challenger.xlsx`, `Overfitting_Check.xlsx`). Both models are compared on the same out-of-fold scores with Gini, KS, PSI (development vs validation sample), and precision/recall/F1 at a matched 80% approval rate. The champion's out-of-fold AUC is about **0.51** with an in-sample AUC of about 0.80: once each customer is scored by a model that never saw them, the scorecard has almost no discriminating power.
+Both models are compared on the same out-of-fold scores with Gini, KS, PSI (development vs validation sample), and precision/recall/F1 at a matched 80% approval rate (`Champion_vs_Challenger.xlsx`, `Overfitting_Check.xlsx`).
+
+| Metric (out-of-fold) | Champion (WOE LR) | Challenger (XGBoost, regularised) |
+|---|---|---|
+| AUC | 0.505 | 0.457 |
+| Gini | 0.010 | −0.086 |
+| KS | 0.176 | 0.114 |
+| Precision / Recall / F1 (80% approval) | 0.25 / 0.17 / 0.20 | 0.30 / 0.20 / 0.24 |
+| PSI (dev vs validation) | 0.209 | 0.074 |
+| Fold AUC std | 0.106 | 0.082 |
+| Overfitting gap (in-sample − out-of-fold AUC) | 0.299 | 0.304 |
+
+| Overfitting check | In-sample AUC | Out-of-fold AUC | Gap |
+|---|---|---|---|
+| Champion (WOE LR) | 0.804 | 0.505 | 0.299 |
+| Challenger (XGBoost, regularised) | 0.761 | 0.457 | 0.304 |
+| XGBoost (default settings) | 1.000 | 0.597 | 0.403 |
+
+Both models are close to random out-of-fold (AUC about 0.5). The challenger is **not better** on discrimination (its Gini is lower) and overfits slightly **more** (gap 0.304 vs 0.299), so the decision rule **retains the champion**. Unregularised XGBoost shows the overfitting risk most clearly: a perfect in-sample AUC of 1.000 falls to 0.597 on unseen customers (gap 0.403). It also shows how noisy results are at this size: its out-of-fold AUC is the highest of the three, yet it memorised the training data completely.
 
 **Decision rule:** the challenger replaces the champion only if it is clearly better out-of-fold (Gini higher by more than 0.10) *and* does not overfit more. Step 9 applies this rule in code and prints the recommendation automatically. A small difference on 100 customers is within noise, so it does not justify replacing a transparent scorecard with a less explainable model.
 
@@ -113,4 +131,4 @@ Run the notebooks from Step 1 to Step 9, top to bottom. Steps 1-8 were executed 
 - `Model_WOE_and_Coefficients.xlsx`, `Customer_PD.xlsx`: model bins, coefficients and predicted probabilities
 - `Final_Scorecard.xlsx`, `Customer_Scores.xlsx`: points table, calibration parameters and every customer's score
 - `Validation_Summary_Test.xlsx`: Step 8 summary, CSI for the model variables and for all 26 risk variables
-- `Champion_vs_Challenger.xlsx`, `Overfitting_Check.xlsx`: created when Step 9 is run
+- `Champion_vs_Challenger.xlsx`, `Overfitting_Check.xlsx`: Step 9 comparison and overfitting check
