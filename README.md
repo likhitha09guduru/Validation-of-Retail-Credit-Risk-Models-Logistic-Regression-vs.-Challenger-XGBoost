@@ -61,21 +61,23 @@ Both models are compared on the same out-of-fold scores with Gini, KS, PSI (deve
 
 | Metric (out-of-fold) | Champion (WOE LR) | Challenger (XGBoost, regularised) |
 |---|---|---|
-| AUC | 0.505 | 0.457 |
-| Gini | 0.010 | −0.086 |
-| KS | 0.176 | 0.114 |
+| AUC | 0.505 | 0.429 |
+| Gini | 0.010 | −0.141 |
+| KS | 0.176 | 0.024 |
 | Precision / Recall / F1 (80% approval) | 0.25 / 0.17 / 0.20 | 0.30 / 0.20 / 0.24 |
-| PSI (dev vs validation) | 0.209 | 0.074 |
-| Fold AUC std | 0.106 | 0.082 |
-| Overfitting gap (in-sample − out-of-fold AUC) | 0.299 | 0.304 |
+| PSI (dev vs validation) | 0.209 | 0.323 |
+| Fold AUC std | 0.106 | 0.072 |
+| Overfitting gap (in-sample − out-of-fold AUC) | 0.299 | 0.337 |
 
 | Overfitting check | In-sample AUC | Out-of-fold AUC | Gap |
 |---|---|---|---|
 | Champion (WOE LR) | 0.804 | 0.505 | 0.299 |
-| Challenger (XGBoost, regularised) | 0.761 | 0.457 | 0.304 |
+| Challenger (XGBoost, regularised) | 0.766 | 0.429 | 0.337 |
 | XGBoost (default settings) | 1.000 | 0.597 | 0.403 |
 
-Both models are close to random out-of-fold (AUC about 0.5). The challenger is **not better** on discrimination (its Gini is lower) and overfits slightly **more** (gap 0.304 vs 0.299), so the decision rule **retains the champion**. Unregularised XGBoost shows the overfitting risk most clearly: a perfect in-sample AUC of 1.000 falls to 0.597 on unseen customers (gap 0.403). It also shows how noisy results are at this size: its out-of-fold AUC is the highest of the three, yet it memorised the training data completely.
+*Note: the regularised XGBoost uses random subsampling, so its exact numbers can vary slightly between XGBoost versions (these were produced with XGBoost 3.4). In every run tested, it was not better than the champion and overfit more, so the recommendation does not change.*
+
+Both models are close to random out-of-fold (AUC about 0.5). The challenger is **not better** on discrimination (its Gini is lower) and overfits **more** (gap 0.337 vs 0.299), so the decision rule **retains the champion**. Unregularised XGBoost shows the overfitting risk most clearly: a perfect in-sample AUC of 1.000 falls to 0.597 on unseen customers (gap 0.403). It also shows how noisy results are at this size: its out-of-fold AUC is the highest of the three, yet it memorised the training data completely.
 
 **Decision rule:** the challenger replaces the champion only if it is clearly better out-of-fold (Gini higher by more than 0.10) *and* does not overfit more. Step 9 applies this rule in code and prints the recommendation automatically. A small difference on 100 customers is within noise, so it does not justify replacing a transparent scorecard with a less explainable model.
 
